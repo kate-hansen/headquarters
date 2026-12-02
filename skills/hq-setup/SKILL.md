@@ -16,7 +16,7 @@ Ask whether the user already keeps headquarters in a git remote, from another ma
 
   ```bash
   git clone --sparse <remote> ~/.headquarters
-  git -C ~/.headquarters sparse-checkout set plate notes <project-slug> ...
+  git -C ~/.headquarters sparse-checkout set notes <project-slug> ...
   ```
 
   `me.md` then already exists, so step 2 reviews it instead of asking from scratch.
