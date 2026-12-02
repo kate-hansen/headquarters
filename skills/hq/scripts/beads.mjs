@@ -18,9 +18,11 @@
 // No dependencies. BD_BIN overrides the `bd` executable (tests use a stub).
 
 import { execFile } from "node:child_process";
+import { realpathSync } from "node:fs";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
 
 const run = promisify(execFile);
@@ -186,7 +188,18 @@ function parseArgs(argv) {
   return opts;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Compare real paths: ~/.claude/skills/hq is usually a symlink, and Node resolves
+// import.meta.url through it while argv[1] keeps the path as typed.
+function isMain() {
+  if (!process.argv[1]) return false;
+  try {
+    return realpathSync(process.argv[1]) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return false;
+  }
+}
+
+if (isMain()) {
   try {
     const result = await collect(parseArgs(process.argv.slice(2)));
     process.stdout.write(JSON.stringify(result, null, 2) + "\n");
